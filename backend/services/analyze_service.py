@@ -10,6 +10,9 @@ from backend.services.platform_services import (
     fetch_codeforces, fetch_hackerrank, fetch_kaggle
 )
 
+# NEW: Impact Area 02 Service
+from tts.ttp_service import simulate_trajectory
+
 async def _safe_fetch(platform_name: str, func, *args):
     """Safely executes an API call and returns the platform name with the result."""
     try:
@@ -25,8 +28,8 @@ async def _safe_fetch(platform_name: str, func, *args):
 
 async def run_candidate_analysis(jd_text: str, candidate_profiles: dict) -> dict:
     """
-    candidate_profiles example: {"name": "Pranjal", "github": "pranjalyt", "leetcode": "pranjalyt"}
-    Ignores missing platforms dynamically.
+    Orchestrates the verification of current skills AND the prediction of 
+    learning potential (Impact Areas 01 & 02).
     """
     
     # 1. Parse JD using fast Cloud LLM
@@ -39,32 +42,33 @@ async def run_candidate_analysis(jd_text: str, candidate_profiles: dict) -> dict
     
     try:
         jd_skills = jd_skills_raw if isinstance(jd_skills_raw, dict) else json.loads(jd_skills_raw)
-        all_jd_skills = jd_skills.get("required", []) + jd_skills.get("preferred", [])
+        required_skills = jd_skills.get("required", [])
+        preferred_skills = jd_skills.get("preferred", [])
+        all_jd_skills = required_skills + preferred_skills
     except Exception:
-        all_jd_skills = ["Python", "JavaScript", "Problem Solving"] # Fallback
+        all_jd_skills = ["Python", "JavaScript", "Problem Solving"]
         
     # 2. Dynamically build parallel tasks based on provided profiles
     tasks = []
+    # Core Platforms
     if "github" in candidate_profiles and candidate_profiles["github"]:
         tasks.append(_safe_fetch("github", analyze_github, candidate_profiles["github"], all_jd_skills))
     if "leetcode" in candidate_profiles and candidate_profiles["leetcode"]:
         tasks.append(_safe_fetch("leetcode", fetch_leetcode, candidate_profiles["leetcode"]))
-    if "gfg" in candidate_profiles and candidate_profiles["gfg"]:
-        tasks.append(_safe_fetch("gfg", fetch_gfg, candidate_profiles["gfg"]))
-    if "codechef" in candidate_profiles and candidate_profiles["codechef"]:
-        tasks.append(_safe_fetch("codechef", fetch_codechef, candidate_profiles["codechef"]))
-    if "codeforces" in candidate_profiles and candidate_profiles["codeforces"]:
-        tasks.append(_safe_fetch("codeforces", fetch_codeforces, candidate_profiles["codeforces"]))
-    if "hackerrank" in candidate_profiles and candidate_profiles["hackerrank"]:
-        tasks.append(_safe_fetch("hackerrank", fetch_hackerrank, candidate_profiles["hackerrank"]))
-    if "kaggle" in candidate_profiles and candidate_profiles["kaggle"]:
-        tasks.append(_safe_fetch("kaggle", fetch_kaggle, candidate_profiles["kaggle"]))
+    
+    # Competitive Programming / Extra Signals
+    platforms = ["gfg", "codechef", "codeforces", "hackerrank", "kaggle"]
+    funcs = [fetch_gfg, fetch_codechef, fetch_codeforces, fetch_hackerrank, fetch_kaggle]
+    
+    for platform, func in zip(platforms, funcs):
+        if platform in candidate_profiles and candidate_profiles[platform]:
+            tasks.append(_safe_fetch(platform, func, candidate_profiles[platform]))
 
     # Execute all provided platforms at the exact same time
     results = await asyncio.gather(*tasks)
     telemetry = {platform: data for platform, data in results}
 
-    # 3. Calculate Base Score
+    # 3. Calculate Base Score (Impact Area 01)
     total_weight = 0.0
     earned_score = 0.0
     verified_skills = []
@@ -89,29 +93,36 @@ async def run_candidate_analysis(jd_text: str, candidate_profiles: dict) -> dict
         
     final_score = (earned_score / total_weight) * 100 if total_weight > 0 else 0.0
 
-    # 4. The Explainability Receipt
+    # 4. LEARNING TRAJECTORY SIMULATION (Impact Area 02)
+    missing_skills = list(set(all_jd_skills) - set(verified_skills))
+    ttp_data = simulate_trajectory(verified_skills, missing_skills, telemetry)
+
+    # 5. The Explainability Receipt
     receipt_prompt = f"""
     You are an expert technical recruiter AI.
     Job Requirements: {all_jd_skills}
     Candidate Name: {candidate_profiles.get('name', 'Candidate')}
-    Raw Telemetry Data: {json.dumps(telemetry)[:2000]} 
+    Trajectory Prediction: {ttp_data['total_weeks_to_onboard']} weeks onboarding.
+    Verified Skills: {verified_skills}
 
-    TASK: Write a 3-sentence explainable report proving why this candidate matches (or doesn't match) the JD.
-    CRITICAL CONSTRAINT: You MUST use the exact phrasing format: "We believe this candidate has [Skill/Trait] because of [Specific Evidence from Telemetry]". 
-    Do not hallucinate. Use ONLY the provided telemetry data (e.g., GitHub commit entropy, LeetCode contest rating, verified AST imports).
+    TASK: Write a 3-sentence report. 
+    Sentence 1 must use: "We believe this candidate has [Skill] because of [Specific Evidence from Telemetry]". 
+    Sentence 2 must analyze their learning potential/TTP based on their competitive programming/github signals.
+    Sentence 3 must be a final verdict on adaptability.
     """
     
     receipt = await llm_call(system="You are a precise technical hiring assistant.", user_msg=receipt_prompt)
 
-    # 5. Return structured payload
+    # 6. Return comprehensive payload
     return {
         "candidate_name": candidate_profiles.get("name", "Unknown"),
         "final_score_out_of_100": round(final_score, 1),
         "explainability_receipt": receipt,
+        "trajectory": ttp_data,
         "skills": {
             "required_by_jd": all_jd_skills,
             "verified_via_evidence": list(set(verified_skills)),
-            "missing_or_unverified": list(set(all_jd_skills) - set(verified_skills))
+            "missing_or_unverified": missing_skills
         },
         "raw_telemetry": telemetry
     }
