@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juwi Talent Intelligence | Impact Area 01</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loader {
+            border-top-color: #3b82f6;
+            animation: spinner 1.5s linear infinite;
+        }
+
+        @keyframes spinner {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-8 border-b border-slate-200 pb-4">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Juwi <span class="text-blue-600">Talent Intelligence</span>
+            </h1>
+            <p class="text-slate-500 mt-2 text-md font-medium">Techkriti '26 × Eightfold AI — Impact Area 01: Signal
+                Extraction</p>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold mb-6 text-slate-800 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    New Candidate Analysis
+                </h2>
+
+                <form id="analyzeForm" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Job Description</label>
+                        <textarea id="jd_text" rows="4"
+                            class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm font-mono"
+                            placeholder="Paste the full Job Description here..." required></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Candidate Name <span
+                                    class="text-red-500">*</span></label>
+                            <input type="text" id="cand_name"
+                                class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="e.g., Hemish Jain" required>
+                        </div>
+
+                        <div class="md:col-span-2 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                            <label class="block text-sm font-bold text-blue-800 mb-1">Upload NPTEL Certificate
+                                (PDF/Image)</label>
+                            <p class="text-xs text-blue-600 mb-2">Triggers CV QR scanning and OCR mathematical
+                                verification.</p>
+                            <input type="file" id="cand_nptel" accept=".pdf,image/*"
+                                class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">GitHub</label>
+                            <input type="text" id="cand_github"
+                                class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="e.g., pranjalyt">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">LeetCode</label>
+                            <input type="text" id="cand_leetcode"
+                                class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="e.g., hemishjain22">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">HackerRank</label>
+                            <input type="text" id="cand_hackerrank"
+                                class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="e.g., hemishjain22">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">GeeksForGeeks</label>
+                            <input type="text" id="cand_gfg"
+                                class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="e.g., omans">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">CodeChef</label>
+                            <input type="text" id="cand_codechef"
+                                class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="Optional">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Codeforces</label>
+                            <input type="text" id="cand_codeforces"
+                                class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="Optional">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Kaggle</label>
+                            <input type="text" id="cand_kaggle"
+                                class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="e.g., pranjaldubey03">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn"
+                        class="w-full bg-slate-900 hover:bg-black text-white font-bold py-4 px-4 rounded-lg transition duration-200 mt-6 shadow-lg flex justify-center items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Execute Multi-Agent Verification
+                    </button>
+                </form>
+            </div>
+
+            <div id="resultsPanel"
+                class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 hidden relative overflow-hidden min-h-[500px]">
+
+                <div id="loadingOverlay"
+                    class="absolute inset-0 bg-white/95 backdrop-blur-md flex flex-col items-center justify-center z-10 hidden">
+                    <div class="loader ease-linear rounded-full border-4 border-slate-200 h-14 w-14 mb-4"></div>
+                    <p class="text-slate-800 font-bold text-lg animate-pulse">Aggregating Global Signals...</p>
+                    <p class="text-sm text-slate-500 mt-2">Parsing ASTs • Running CV Models • Calling LLMs</p>
+                </div>
+
+                <div class="flex justify-between items-start mb-8 border-b border-slate-100 pb-6">
+                    <div>
+                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Cryptographic
+                            Candidate Hash</h2>
+                        <h3 id="resName" class="text-3xl font-extrabold text-slate-900 truncate max-w-[250px]">Candidate
+                        </h3>
+                        <div id="nptelBadge"
+                            class="hidden mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                            <svg class="mr-1 h-3 w-3 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                            NPTEL Forgery Check: PASS
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div
+                            class="inline-flex items-center justify-center bg-emerald-50 text-emerald-700 font-black text-5xl h-24 w-24 rounded-2xl border-2 border-emerald-200 shadow-inner">
+                            <span id="resScore">0</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-2 font-bold tracking-wider">VERIFIED MATCH</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-8 shadow-sm">
+                    <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Explainability & Reasoning Audit
+                    </h4>
+                    <p id="resReceipt" class="text-slate-700 leading-relaxed text-sm">
+                        Waiting for analysis...
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-3">Evidence-Backed
+                            Skills</h4>
+                        <div id="verifiedSkills" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-3">Unverified / Missing
+                        </h4>
+                        <div id="missingSkills" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('analyzeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const resultsPanel = document.getElementById('resultsPanel');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+
+            resultsPanel.classList.remove('hidden');
+            loadingOverlay.classList.remove('hidden');
+            document.getElementById('nptelBadge').classList.add('hidden'); // Reset badge
+
+            const getVal = (id) => document.getElementById(id).value.trim() || null;
+
+            // 1. Prepare JSON Payload for Platform Handles (All 7 included)
+            const payload = {
+                jd_text: document.getElementById('jd_text').value.trim(),
+                candidate: {
+                    name: getVal('cand_name'),
+                    github: getVal('cand_github'),
+                    leetcode: getVal('cand_leetcode'),
+                    hackerrank: getVal('cand_hackerrank'),
+                    gfg: getVal('cand_gfg'),
+                    codechef: getVal('cand_codechef'),
+                    codeforces: getVal('cand_codeforces'),
+                    kaggle: getVal('cand_kaggle')
+                }
+            };
+
+            // 2. Prepare Form Data for NPTEL File (if uploaded)
+            const nptelFile = document.getElementById('cand_nptel').files[0];
+
+            try {
+                // We will run the JSON API and the File API concurrently!
+                const promises = [];
+
+                // Promise A: Main Analysis Endpoint
+                const analyzePromise = fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).then(async r => {
+                    if (!r.ok) {
+                        const err = await r.json();
+                        throw new Error("Analysis API Error: " + JSON.stringify(err.detail || err));
+                    }
+                    return r.json();
+                });
+                promises.push(analyzePromise);
+
+                // Promise B: NPTEL Verification Endpoint (Only if file exists)
+                let nptelPromiseIndex = -1;
+                if (nptelFile) {
+                    const formData = new FormData();
+                    formData.append('file', nptelFile);
+                    const nptelPromise = fetch('/verify/nptel', {
+                        method: 'POST',
+                        body: formData
+                    }).then(async r => {
+                        if (!r.ok) {
+                            console.warn("NPTEL failed, but continuing analysis...");
+                            return null; // Don't crash the whole app if NPTEL fails
+                        }
+                        return r.json();
+                    });
+                    promises.push(nptelPromise);
+                    nptelPromiseIndex = 1;
+                }
+
+                // Execute both simultaneously
+                const results = await Promise.all(promises);
+                const data = results[0]; // Main analysis data
+                const nptelData = nptelPromiseIndex !== -1 ? results[nptelPromiseIndex] : null;
+
+                // --- MERGE NPTEL DATA INTO UI ---
+                let finalScore = data.final_score_out_of_100;
+
+                if (nptelData && nptelData.status === "success" && nptelData.verification.verified) {
+                    document.getElementById('nptelBadge').classList.remove('hidden');
+                    // Add the NPTEL course to verified skills
+                    if (nptelData.verification.details.Course) {
+                        data.skills.verified_via_evidence.push(`NPTEL: ${nptelData.verification.details.Course.official}`);
+                    }
+                    // Boost the score for verified government credentials!
+                    finalScore = Math.min(100, finalScore + 15);
+                }
+
+                // --- POPULATE UI ---
+                document.getElementById('resName').textContent = data.candidate_name;
+                document.getElementById('resScore').textContent = Math.round(finalScore);
+
+                // Parse the receipt (Markdown bolding support)
+                let receiptText = data.explainability_receipt;
+                receiptText = receiptText.replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-900">$1</strong>');
+                document.getElementById('resReceipt').innerHTML = receiptText;
+
+                // Render Verified Skills
+                const verifiedContainer = document.getElementById('verifiedSkills');
+                verifiedContainer.innerHTML = '';
+                if (data.skills.verified_via_evidence.length === 0) {
+                    verifiedContainer.innerHTML = '<span class="text-sm text-slate-400 italic">No evidence found.</span>';
+                } else {
+                    data.skills.verified_via_evidence.forEach(skill => {
+                        verifiedContainer.innerHTML += `<span class="px-3 py-1.5 bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wide rounded-md border border-emerald-200 shadow-sm">${skill}</span>`;
+                    });
+                }
+
+                // Render Missing Skills
+                const missingContainer = document.getElementById('missingSkills');
+                missingContainer.innerHTML = '';
+                if (data.skills.missing_or_unverified.length === 0) {
+                    missingContainer.innerHTML = '<span class="text-sm text-slate-400 italic">100% of skills verified!</span>';
+                } else {
+                    data.skills.missing_or_unverified.forEach(skill => {
+                        missingContainer.innerHTML += `<span class="px-3 py-1.5 bg-rose-50 text-rose-700 text-[11px] font-bold uppercase tracking-wide rounded-md border border-rose-100">${skill}</span>`;
+                    });
+                }
+
+            } catch (error) {
+                alert(error.message);
+                resultsPanel.classList.add('hidden');
+            } finally {
+                loadingOverlay.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>
