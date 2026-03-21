@@ -46,7 +46,7 @@ _gh  = Github(_pat) if _pat and not _pat.startswith("PASTE_") else Github()
 
 
 # ── Constants ─────────────────────────────────────────────────────────────────
-MAX_REPOS         = 3           # non-fork repos to examine (only most recently pushed)
+MAX_REPOS         = 1           # non-fork repos to examine (only most recently pushed)
 CODE_SAMPLE_CHARS = 5_000       # max chars read from an entry-point file
 
 ENTRY_POINTS = [
@@ -259,8 +259,11 @@ def _verify_skills_with_evidence(
                 if proj["repo"] == repo.name and skill not in proj["skills_found"]:
                     proj["skills_found"].append(skill)
 
+        is_lang_hit = any(k.lower() == skill.lower() for k in lang_totals.keys())
+        verdict = "verified" if (matched_evidence or is_lang_hit) else "claimed_not_found"
+
         skill_results[skill] = {
-            "verdict":         "verified" if matched_evidence else "claimed_not_found",
+            "verdict":         verdict,
             "matched_repos":   matched_evidence[:3],          # top 3 evidence repos
             "repos_scanned":   len(repos),
         }
