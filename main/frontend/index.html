@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juwi Talent Intelligence | Impact Areas 01 &amp; 02</title>
+    <meta name="description"
+        content="Multi-agent technical candidate evaluation platform. Skill verification, gap analysis, and learning trajectory prediction.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .loader {
+            border-top-color: #3b82f6;
+            animation: spinner 1.5s linear infinite;
+        }
+
+        @keyframes spinner {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-8 border-b border-slate-200 pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    Juwi <span class="text-blue-600">Talent Intelligence</span>
+                </h1>
+                <p class="text-slate-500 mt-2 text-md font-medium">Techkriti '26 × Eightfold AI — Area 01 &amp; 02</p>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-sm shrink-0">
+                <h3 class="font-bold text-slate-800 mb-2 text-xs uppercase tracking-wide">Secure HR Login</h3>
+                <form id="authForm" class="flex gap-2 items-center">
+                    <input type="text" id="auth_user" placeholder="Username"
+                        class="p-1.5 border rounded outline-none focus:ring-1 focus:ring-blue-500 text-xs w-24" required>
+                    <input type="password" id="auth_pass" placeholder="Password"
+                        class="p-1.5 border rounded outline-none focus:ring-1 focus:ring-blue-500 text-xs w-24" required>
+                    <button type="submit"
+                        class="bg-slate-900 text-white px-3 py-1.5 rounded hover:bg-black font-bold text-xs transition">Login</button>
+                </form>
+                <div id="authResult" class="mt-1 text-[10px] text-slate-500 break-all w-64"></div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+
+            <!-- ── Input Panel ───────────────────────────────────────────── -->
+            <div class="xl:col-span-5 bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 h-fit">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                        Candidate Telemetry
+                    </h2>
+                    <div class="flex items-center space-x-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase">Blind Bias:</span>
+                        <button id="biasToggle" type="button"
+                            class="relative inline-flex h-4 w-8 items-center rounded-full bg-slate-300 transition-colors focus:outline-none">
+                            <span id="biasToggleKnob"
+                                class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform translate-x-0.5"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <form id="analyzeForm" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Job Description</label>
+                        <textarea id="jd_text" rows="3"
+                            class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition text-xs font-mono"
+                            placeholder="Paste the full Job Description here..." required></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Candidate
+                            Identity <span class="text-red-500">*</span></label>
+                        <input type="text" id="cand_name"
+                            class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            placeholder="e.g., Hemish Jain" required>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                            <label class="block text-[10px] font-bold text-purple-800 uppercase mb-1">NPTEL Certificate (PDF)</label>
+                            <input type="file" id="cand_nptel" accept=".pdf,image/*"
+                                class="w-full text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-bold file:bg-purple-600 file:text-white">
+                        </div>
+
+                        <div class="bg-indigo-50 p-3 rounded-lg border border-indigo-100 relative">
+                            <label class="block text-[10px] font-bold text-indigo-800 uppercase mb-1">DigiLocker ID (PDF/Img)</label>
+                            <input type="file" id="cand_identity" accept=".pdf,image/*"
+                                class="w-full text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-bold file:bg-indigo-600 file:text-white">
+                            <div id="identity_status"
+                                class="absolute top-2 right-2 hidden text-green-600 font-bold flex items-center text-[10px]">
+                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Verified
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 mt-4">Platform Handles</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="cand_github"   class="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg outline-none text-xs placeholder-slate-400" placeholder="GitHub">
+                        <input type="text" id="cand_leetcode" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg outline-none text-xs placeholder-slate-400" placeholder="LeetCode">
+                        <input type="text" id="cand_hackerrank" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg outline-none text-xs placeholder-slate-400" placeholder="HackerRank">
+                        <input type="text" id="cand_gfg"       class="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg outline-none text-xs placeholder-slate-400" placeholder="GeeksForGeeks">
+                        <input type="text" id="cand_codechef"  class="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg outline-none text-xs placeholder-slate-400" placeholder="CodeChef">
+                        <input type="text" id="cand_codeforces" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg outline-none text-xs placeholder-slate-400" placeholder="Codeforces">
+                        <input type="text" id="cand_kaggle"    class="col-span-2 w-full p-2 bg-slate-50 border border-slate-300 rounded-lg outline-none text-xs placeholder-slate-400" placeholder="Kaggle">
+                    </div>
+
+                    <!-- Error banner -->
+                    <div id="errorBanner" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-lg font-mono"></div>
+
+                    <button type="submit" id="submitBtn"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 mt-6 shadow-md flex justify-center items-center text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Execute Multi-Agent Verification
+                    </button>
+                </form>
+            </div>
+
+            <!-- ── Results Panel ─────────────────────────────────────────── -->
+            <div id="resultsPanel"
+                class="xl:col-span-7 bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 hidden relative overflow-hidden min-h-[600px]">
+
+                <div id="loadingOverlay"
+                    class="absolute inset-0 bg-white/95 backdrop-blur-md flex flex-col items-center justify-center z-20 hidden">
+                    <div class="loader ease-linear rounded-full border-4 border-slate-200 h-14 w-14 mb-4"></div>
+                    <p class="text-slate-800 font-bold text-lg animate-pulse">Running Multi-Agent Simulation...</p>
+                    <p class="text-sm text-slate-500 mt-2">Graph Theory • AST Parsing • OCR Verification</p>
+                </div>
+
+                <div class="flex justify-between items-start mb-6 border-b border-slate-100 pb-6 fade-in">
+                    <div>
+                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Candidate Hash</h2>
+                        <h3 id="resName" class="text-3xl font-extrabold text-slate-900 truncate max-w-[250px]">Candidate</h3>
+                        <div id="nptelBadge"
+                            class="hidden mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                            <svg class="mr-1 h-3 w-3 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                            Document Integrity: PASS
+                        </div>
+                    </div>
+                    <div class="text-right flex space-x-4">
+                        <div class="text-center">
+                            <div class="inline-flex items-center justify-center bg-amber-50 text-amber-700 font-black text-3xl h-16 w-20 rounded-xl border border-amber-200">
+                                <span id="resTTP">0</span><span class="text-sm ml-1">w</span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-2 font-bold uppercase">Time to Prod.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="inline-flex items-center justify-center bg-emerald-50 text-emerald-700 font-black text-4xl h-20 w-24 rounded-2xl border-2 border-emerald-200 shadow-inner">
+                                <span id="resScore">0</span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-2 font-bold uppercase">Base Match</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 fade-in" style="animation-delay: 0.1s;">
+                    <div class="md:col-span-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">AI Reasoning Audit</h4>
+                        <p id="resReceipt" class="text-slate-800 text-sm leading-relaxed">Waiting...</p>
+                    </div>
+
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 flex flex-col justify-center items-center text-center">
+                        <h4 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">Learning Velocity</h4>
+                        <div class="text-3xl font-black text-blue-800 flex items-baseline">
+                            <span id="resVelocity">1.0</span><span class="text-lg ml-1 text-blue-600">x</span>
+                        </div>
+                        <p class="text-[9px] text-blue-600 mt-2 font-medium">Faster than baseline based on CP entropy.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in" style="animation-delay: 0.2s;">
+                    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Skill Fingerprint</h4>
+                        <div class="flex-grow relative min-h-[200px]">
+                            <canvas id="skillRadarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider p-4 border-b border-slate-100 bg-slate-50">
+                            Gap Analysis Timeline</h4>
+                        <div class="overflow-y-auto max-h-[220px]">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-50 sticky top-0">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-[10px] font-bold text-slate-500 uppercase">Target Skill</th>
+                                        <th class="px-4 py-2 text-left text-[10px] font-bold text-slate-500 uppercase">Status</th>
+                                        <th class="px-4 py-2 text-right text-[10px] font-bold text-slate-500 uppercase">Est. Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="skillTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 fade-in" style="animation-delay: 0.3s;">
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center cursor-pointer hover:text-slate-700 transition"
+                        onclick="document.getElementById('platformStatsBox').classList.toggle('hidden')">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                        </svg>
+                        View Platform Telemetry Statistics (Expand)
+                    </h4>
+                    <div id="platformStatsBox" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── Bias Toggle ──────────────────────────────────────────────────────
+        let isBlind = false;
+        const toggleBtn      = document.getElementById('biasToggle');
+        const toggleKnob     = document.getElementById('biasToggleKnob');
+        const candNameInput  = document.getElementById('cand_name');
+
+        toggleBtn.addEventListener('click', () => {
+            isBlind = !isBlind;
+            if (isBlind) {
+                toggleBtn.classList.replace('bg-slate-300', 'bg-blue-600');
+                toggleKnob.classList.replace('translate-x-0.5', 'translate-x-4');
+                candNameInput.value    = 'CANDIDATE_' + Math.random().toString(36).substring(2, 6).toUpperCase();
+                candNameInput.disabled = true;
+                candNameInput.classList.add('bg-slate-200', 'text-slate-500');
+            } else {
+                toggleBtn.classList.replace('bg-blue-600', 'bg-slate-300');
+                toggleKnob.classList.replace('translate-x-4', 'translate-x-0.5');
+                candNameInput.value    = '';
+                candNameInput.disabled = false;
+                candNameInput.classList.remove('bg-slate-200', 'text-slate-500');
+            }
+        });
+
+        // ── DigiLocker presence check (mock visual, not real verification) ──
+        document.getElementById('cand_identity').addEventListener('change', (e) => {
+            document.getElementById('identity_status').classList.toggle('hidden', e.target.files.length === 0);
+        });
+
+        // ── HR Auth (mock session, no real auth) ────────────────────────────
+        document.getElementById('authForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('authResult').innerHTML =
+                '<span class="text-green-600 font-bold">HR Session Authenticated</span>';
+        });
+
+        // ── Chart singleton ──────────────────────────────────────────────────
+        let radarChartInstance = null;
+
+        // ── NPTEL verification helper ────────────────────────────────────────
+        async function verifyNptel(file) {
+            const form = new FormData();
+            form.append('file', file);
+            const resp = await fetch('/api/verify/nptel', { method: 'POST', body: form });
+            return resp.ok ? await resp.json() : null;
+        }
+
+        // ── Main form submit ─────────────────────────────────────────────────
+        document.getElementById('analyzeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const resultsPanel  = document.getElementById('resultsPanel');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const errorBanner   = document.getElementById('errorBanner');
+            const submitBtn     = document.getElementById('submitBtn');
+
+            // Reset state
+            errorBanner.classList.add('hidden');
+            resultsPanel.classList.remove('hidden');
+            loadingOverlay.classList.remove('hidden');
+            document.getElementById('nptelBadge').classList.add('hidden');
+            submitBtn.disabled = true;
+
+            const nptelFile     = document.getElementById('cand_nptel').files[0];
+            const candidateName = document.getElementById('cand_name').value.trim();
+
+            try {
+                // ── 1. Build candidate profile payload ───────────────────────
+                const candidate = {
+                    name: candidateName,
+                    github:      document.getElementById('cand_github').value.trim()    || undefined,
+                    leetcode:    document.getElementById('cand_leetcode').value.trim()  || undefined,
+                    gfg:         document.getElementById('cand_gfg').value.trim()       || undefined,
+                    codechef:    document.getElementById('cand_codechef').value.trim()  || undefined,
+                    codeforces:  document.getElementById('cand_codeforces').value.trim()|| undefined,
+                    hackerrank:  document.getElementById('cand_hackerrank').value.trim()|| undefined,
+                    kaggle:      document.getElementById('cand_kaggle').value.trim()    || undefined,
+                };
+
+                // ── 2. (Optionally) verify NPTEL in parallel ─────────────────
+                const nptelPromise = nptelFile ? verifyNptel(nptelFile) : Promise.resolve(null);
+
+                // ── 3. Call real /api/analyze endpoint ───────────────────────
+                const analyzePromise = fetch('/api/analyze', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({
+                        jd_text:   document.getElementById('jd_text').value.trim(),
+                        candidate: candidate,
+                    }),
+                });
+
+                const [analyzeResp, nptelResult] = await Promise.all([analyzePromise, nptelPromise]);
+
+                if (!analyzeResp.ok) {
+                    const err = await analyzeResp.json().catch(() => ({ detail: 'Unknown server error' }));
+                    throw new Error(err.detail || `HTTP ${analyzeResp.status}`);
+                }
+
+                const data = await analyzeResp.json();
+                // 🔍 DEBUG: inspect full API payload in browser devtools console
+                console.log('[Juwi] Full API response:', data);
+                console.log('[Juwi] raw_telemetry keys:', Object.keys(data.raw_telemetry || {}));
+                console.log('[Juwi] github telemetry:', data.raw_telemetry?.github);
+
+                // ── 4. NPTEL badge ────────────────────────────────────────────
+                if (nptelResult && nptelResult.verification?.verified) {
+                    document.getElementById('nptelBadge').classList.remove('hidden');
+                }
+
+                // ── 5. Populate header metrics ────────────────────────────────
+                document.getElementById('resName').textContent    = data.candidate_name;
+                document.getElementById('resScore').textContent   = data.final_score_out_of_100;
+                document.getElementById('resTTP').textContent     = data.trajectory?.total_weeks_to_onboard ?? '—';
+                document.getElementById('resVelocity').textContent = data.trajectory?.learning_velocity_index ?? '1.0';
+
+                // ── 6. Explainability receipt ─────────────────────────────────
+                const receipt = (data.explainability_receipt || 'No reasoning available.')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-blue-700">$1</strong>');
+                document.getElementById('resReceipt').innerHTML = receipt;
+
+                // ── 7. Gap analysis table ─────────────────────────────────────
+                const tbody = document.getElementById('skillTableBody');
+                tbody.innerHTML = '';
+
+                (data.skills?.verified_via_evidence || []).forEach(skill => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="px-4 py-2 whitespace-nowrap text-xs font-bold text-slate-800">${skill}</td>
+                            <td class="px-4 py-2 whitespace-nowrap"><span class="px-2 py-1 text-[9px] font-bold rounded-md bg-emerald-100 text-emerald-800 uppercase">Verified</span></td>
+                            <td class="px-4 py-2 whitespace-nowrap text-right text-xs text-slate-400 font-mono">0 days</td>
+                        </tr>`;
+                });
+
+                (data.trajectory?.gap_breakdown || []).forEach(gap => {
+                    const colorMap = { High: 'bg-rose-100 text-rose-800', Medium: 'bg-amber-100 text-amber-800', Low: 'bg-blue-100 text-blue-800' };
+                    const color    = colorMap[gap.difficulty] || 'bg-slate-100 text-slate-800';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="px-4 py-2 whitespace-nowrap text-xs font-semibold text-slate-600">${gap.skill}</td>
+                            <td class="px-4 py-2 whitespace-nowrap"><span class="px-2 py-1 text-[9px] font-bold rounded-md ${color} uppercase">${gap.difficulty} Gap</span></td>
+                            <td class="px-4 py-2 whitespace-nowrap text-right text-xs font-bold text-slate-700 font-mono">${gap.estimated_days} days</td>
+                        </tr>`;
+                });
+
+                // ── 8. Radar chart ────────────────────────────────────────────
+                if (radarChartInstance) radarChartInstance.destroy();
+
+                const chartLabels = [];
+                const chartData   = [];
+
+                (data.skills?.verified_via_evidence || []).forEach(skill => {
+                    chartLabels.push(skill.substring(0, 12));
+                    chartData.push(100);
+                });
+                (data.trajectory?.gap_breakdown || []).forEach(gap => {
+                    chartLabels.push(gap.skill);
+                    chartData.push(gap.difficulty === 'Low' ? 70 : gap.difficulty === 'Medium' ? 40 : 10);
+                });
+
+                if (chartLabels.length > 0) {
+                    const ctx = document.getElementById('skillRadarChart').getContext('2d');
+                    radarChartInstance = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: chartLabels,
+                            datasets: [{
+                                label: 'Skill Match',
+                                data: chartData,
+                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                                borderColor: 'rgba(59, 130, 246, 1)',
+                                pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                                borderWidth: 2,
+                                fill: true,
+                            }],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                r: {
+                                    min: 0, max: 100,
+                                    ticks: { display: false },
+                                    pointLabels: { font: { size: 10, weight: 'bold' }, color: '#475569' },
+                                },
+                            },
+                            plugins: { legend: { display: false } },
+                        },
+                    });
+                }
+
+                // ── 9. Platform telemetry cards ───────────────────────────────
+                const statsBox     = document.getElementById('platformStatsBox');
+                const rawTelemetry = data.raw_telemetry || {};
+                statsBox.innerHTML = '';
+
+                // ── GitHub: dedicated rich card ───────────────────────────────
+                const ghData = rawTelemetry.github;
+                if (ghData) {
+                    if (ghData.error) {
+                        // Show an error card so the user knows GitHub ran but failed
+                        statsBox.innerHTML += `
+                            <div class="md:col-span-2 bg-rose-50 border border-rose-200 p-4 rounded-xl shadow-sm">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <svg class="w-4 h-4 text-rose-600" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.165 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.604-3.369-1.341-3.369-1.341-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.563 9.563 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.933.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z"/>
+                                    </svg>
+                                    <h5 class="font-bold text-rose-800 text-sm">GitHub — Error</h5>
+                                </div>
+                                <p class="text-xs text-rose-700 font-mono break-all">${ghData.error}</p>
+                            </div>`;
+                    } else {
+                    const gh = ghData;
+
+                    // Skill verification badge rows
+                    const skillRows = Object.entries(gh.skill_verification || {}).map(([skill, sv]) => {
+                        const ok    = sv.verdict === 'verified';
+                        const badge = ok
+                            ? `<span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-100 text-emerald-700">✓ VERIFIED</span>`
+                            : `<span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-rose-100 text-rose-700">✗ NOT FOUND</span>`;
+                        return `<div class="flex justify-between items-center py-0.5">
+                            <span class="text-[10px] text-slate-700 font-medium">${skill}</span>${badge}</div>`;
+                    }).join('');
+
+                    // Language progress bars
+                    const langs     = gh.top_languages || {};
+                    const langTotal = Object.values(langs).reduce((a, b) => a + b, 0) || 1;
+                    const colorMap  = { Python:'bg-blue-400', JavaScript:'bg-yellow-400', TypeScript:'bg-blue-600',
+                        Go:'bg-cyan-400', Rust:'bg-orange-400', Java:'bg-red-400', 'C++':'bg-purple-400',
+                        HTML:'bg-orange-300', CSS:'bg-pink-400', Shell:'bg-green-400' };
+                    const langBars  = Object.entries(langs).slice(0, 4).map(([lang, bytes]) => {
+                        const pct   = Math.round(bytes / langTotal * 100);
+                        const color = colorMap[lang] || 'bg-slate-400';
+                        return `<div class="flex items-center gap-1 text-[9px]">
+                            <div class="flex-1 bg-slate-100 rounded-full h-1.5">
+                                <div class="${color} h-1.5 rounded-full" style="width:${pct}%"></div></div>
+                            <span class="text-slate-500 whitespace-nowrap w-16">${lang} ${pct}%</span></div>`;
+                    }).join('');
+
+                    // Matched projects with repo-level signal badges
+                    const projCards = (gh.matched_projects || []).slice(0, 3).map(proj => {
+                        const qs     = proj.quality?.quality_score ?? null;
+                        const qClass = qs === null ? '' : qs >= 0.7 ? 'bg-emerald-100 text-emerald-700'
+                                                        : qs >= 0.4 ? 'bg-amber-100 text-amber-700'
+                                                        : 'bg-rose-100 text-rose-700';
+                        const qBadge = qs !== null
+                            ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${qClass}">${(qs*100).toFixed(0)}% quality</span>` : '';
+                        const ciOk    = proj.ci_cd?.has_github_actions || proj.ci_cd?.has_travis;
+                        const hasTests= proj.testing?.has_tests;
+                        const pinned  = proj.dep_health?.pinned_ratio != null ? Math.round(proj.dep_health.pinned_ratio * 100) : null;
+                        const sigs    = [
+                            ciOk     ? `<span class="text-[9px] bg-blue-50 text-blue-600 px-1 py-0.5 rounded border border-blue-100">CI/CD ✓</span>` : '',
+                            hasTests ? `<span class="text-[9px] bg-violet-50 text-violet-600 px-1 py-0.5 rounded border border-violet-100">Tests ✓</span>` : '',
+                            pinned !== null ? `<span class="text-[9px] bg-slate-50 text-slate-500 px-1 py-0.5 rounded border border-slate-200">${pinned}% pinned</span>` : '',
+                        ].filter(Boolean).join(' ');
+                        return `<div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+                            <div class="flex justify-between items-start mb-1">
+                                <a href="${proj.repo_url}" target="_blank"
+                                   class="text-[10px] font-bold text-blue-600 hover:underline truncate max-w-[55%]">${proj.repo}</a>
+                                ${qBadge}
+                            </div>
+                            <div class="text-[9px] text-slate-500 mb-1">Skills: <span class="font-medium text-slate-700">${(proj.skills_found||[]).join(', ')||'—'}</span></div>
+                            <div class="flex flex-wrap gap-1">${sigs}</div></div>`;
+                    }).join('');
+
+                    // Code quality highlights from first matched project
+                    const firstQ = (gh.matched_projects || [])[0]?.quality;
+                    let codeHL   = '';
+                    if (firstQ) {
+                        const secIssues  = firstQ.security?.issues || [];
+                        const asyncScore = firstQ.async_patterns?.score;
+                        const typeRatio  = firstQ.code_patterns?.type_annot_ratio;
+                        codeHL = `<div class="mt-2 pt-2 border-t border-slate-100">
+                            <div class="text-[9px] font-bold text-slate-400 uppercase mb-1">Code Quality (${firstQ.file})</div>
+                            <div class="flex flex-wrap gap-1">
+                                ${secIssues.length === 0
+                                    ? `<span class="text-[9px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-100">Security ✓</span>`
+                                    : secIssues.map(i=>`<span class="text-[9px] bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded border border-rose-100">⚠ ${i.replace(/_/g,' ')}</span>`).join('')}
+                                ${asyncScore != null ? `<span class="text-[9px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded border border-blue-100">async ${(asyncScore*100).toFixed(0)}%</span>` : ''}
+                                ${typeRatio  != null ? `<span class="text-[9px] bg-slate-50 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">typed ${(typeRatio*100).toFixed(0)}%</span>` : ''}
+                            </div></div>`;
+                    }
+
+                    const lvlColor = gh.skill_level === 'High' ? 'text-emerald-600 bg-emerald-50 border-emerald-200'
+                                   : gh.skill_level === 'Mid'  ? 'text-amber-600  bg-amber-50  border-amber-200'
+                                   :                             'text-rose-600   bg-rose-50   border-rose-200';
+
+                    statsBox.innerHTML += `
+                        <div class="md:col-span-2 bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-slate-700" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.165 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.604-3.369-1.341-3.369-1.341-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.563 9.563 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.933.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z"/>
+                                    </svg>
+                                    <h5 class="font-bold text-slate-800 text-sm">GitHub</h5>
+                                    <span class="text-[10px] font-mono text-slate-500">@${gh.username}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold border px-2 py-0.5 rounded-full ${lvlColor}">${gh.skill_level}</span>
+                                    <span class="text-[10px] text-slate-500">${gh.public_repos} repos · ${gh.account_age_days}d</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- language bars + commit signals -->
+                                <div>
+                                    <div class="text-[9px] font-bold text-slate-400 uppercase mb-2">Top Languages</div>
+                                    <div class="space-y-1.5">${langBars || '<span class="text-[10px] text-slate-400">—</span>'}</div>
+                                    <div class="mt-3 text-[9px] font-bold text-slate-400 uppercase mb-1">Commit Signals</div>
+                                    <div class="space-y-0.5 text-[10px] text-slate-600">
+                                        <div>Count: <strong>${gh.commit_stats?.count ?? '—'}</strong></div>
+                                        <div>Entropy: <strong>${gh.commit_stats?.entropy_score ?? '—'}</strong></div>
+                                        <div>AI Risk: <strong class="${(gh.commit_stats?.ai_risk_score??0)>0.5?'text-rose-600':'text-emerald-600'}">${gh.commit_stats?.ai_risk_score ?? '—'}</strong></div>
+                                    </div>
+                                </div>
+                                <!-- skill verification -->
+                                <div>
+                                    <div class="text-[9px] font-bold text-slate-400 uppercase mb-2">Skill Verification</div>
+                                    <div class="space-y-1">${skillRows || '<span class="text-[10px] text-slate-400">No skills checked</span>'}</div>
+                                    ${codeHL}
+                                </div>
+                                <!-- matched projects -->
+                                <div>
+                                    <div class="text-[9px] font-bold text-slate-400 uppercase mb-2">Matched Projects (${(gh.matched_projects||[]).length})</div>
+                                    <div class="space-y-2">${projCards || '<span class="text-[10px] text-slate-400">No matching repos</span>'}</div>
+                                </div>
+                            </div>
+                        </div>`;
+                    } // end else (no error)
+                } // end if (ghData)
+
+                // ── Other platforms: generic renderer ─────────────────────────
+                const SKIP_KEYS = new Set([
+                    'skill_verification','recent_submissions','languages','problems_by_tag',
+                    'recent_contests','commit_stats','top_languages','scoring_breakdown',
+                    'activity','beats_stats','total_questions_on_leetcode',
+                    'matched_projects','testing','ci_cd','repo_health','dep_health',
+                ]);
+                Object.entries(rawTelemetry).forEach(([platform, pData]) => {
+                    if (platform === 'github') return;
+                    if (pData?.error) return;
+                    const title   = platform.charAt(0).toUpperCase() + platform.slice(1);
+                    const entries = Object.entries(pData).filter(([k]) => !SKIP_KEYS.has(k)).slice(0, 6);
+                    if (!entries.length) return;
+                    const rows = entries.map(([k, v]) => {
+                        const display = (typeof v === 'object' ? JSON.stringify(v) : String(v)).substring(0, 50);
+                        return `<div class="text-[10px] text-slate-600"><span class="font-semibold text-slate-800">${k.replace(/_/g,' ')}:</span> ${display}</div>`;
+                    }).join('');
+                    statsBox.innerHTML += `
+                        <div class="bg-white border border-slate-200 p-3 rounded-lg shadow-sm">
+                            <h5 class="font-bold text-slate-800 text-xs mb-2 border-b border-slate-100 pb-1">${title}</h5>
+                            ${rows}
+                        </div>`;
+                });
+
+            } catch (err) {
+                errorBanner.textContent = '⚠ ' + err.message;
+                errorBanner.classList.remove('hidden');
+                resultsPanel.classList.add('hidden');
+            } finally {
+                loadingOverlay.classList.add('hidden');
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

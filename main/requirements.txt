@@ -1,0 +1,38 @@
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+
+# ── Config / settings ─────────────────────────────────────────────────────────
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+
+# ── LLM / OpenAI-compatible client ────────────────────────────────────────────
+openai>=1.30.0
+
+# ── GitHub API ────────────────────────────────────────────────────────────────
+PyGithub>=2.3.0
+
+# ── HTTP client (async) ───────────────────────────────────────────────────────
+httpx>=0.27.0
+
+# ── HTML parsing ──────────────────────────────────────────────────────────────
+beautifulsoup4>=4.12.0
+lxml>=5.2.0
+
+# ── Graph / ML (TTS skill-distance graph) ─────────────────────────────────────
+networkx>=3.3
+
+# ── Computer Vision / OCR (NPTEL pipeline) ────────────────────────────────────
+opencv-python>=4.9.0
+numpy>=1.26.0
+pytesseract>=0.3.10
+
+# ── QR decoding ───────────────────────────────────────────────────────────────
+pyzbar>=0.1.9
+
+# ── PDF to image (NPTEL PDF support) ──────────────────────────────────────────
+PyMuPDF>=1.24.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-multipart>=0.0.9     # FastAPI file upload support
+python-dotenv>=1.0.0
